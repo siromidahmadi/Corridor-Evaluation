@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Corridor Evaluation System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <h5><i class="fas fa-route"></i> Corridor Evaluation</h5>
+      </div>
+      <div class="visualization-button">
+        <a href="corridor-evaluator.html" target="_blank" class="btn-3d-viz">
+            <i class="fas fa-cube"></i>
+            <span>Corridor Evaluation Tool</span>
+        </a>
+      </div>
+      <section id="uploadSection">
+        <h3>Upload Corridor Data</h3>
+        <input type="file" id="corridorFile" accept=".json" />
+        <button id="uploadCorridorBtn">Upload</button>
+        <p>Upload JSON file with corridor points and environmental layers</p>
+        <a href="#" id="downloadSampleBtn">Download Sample JSON</a>
+      </section>
+
+      <section id="rhinoUploadSection">
+        <h3>Upload 3D Model (Rhino/3D)</h3>
+        <input type="file" id="rhinoFile" accept=".3dm,.obj,.gltf,.glb,.stl" />
+        <button id="uploadRhinoBtn">Upload 3D Model</button>
+        <p>Upload Rhino (.3dm), OBJ, GLTF, or STL files to add to corridor</p>
+        <div id="rhinoModelInfo" style="margin-top: 10px; font-size: 0.9em; color: #666;">
+          <small>Supported formats: Rhino 3D (.3dm), Wavefront (.obj), GLTF (.gltf/.glb), STL (.stl)</small>
+        </div>
+        <div id="rhinoControls" style="display: none; margin-top: 15px;">
+          <label>Model Position:</label>
+          <div class="model-position-inputs">
+            <input type="number" id="modelLat" placeholder="Latitude" step="0.0001" value="34.05">
+            <input type="number" id="modelLon" placeholder="Longitude" step="0.0001" value="-118.45">
+            <input type="number" id="modelScale" placeholder="Scale" step="0.1" value="1.0" min="0.1">
+          </div>
+          <button id="placeModelBtn">Place Model in Corridor</button>
+          <button id="removeModelBtn">Remove Model</button>
+        </div>
+        
+        <!-- Debug Test Button -->
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+          <button id="testModelBtn" style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; width: 100%; margin-bottom: 10px;">
+            🧪 Add Test Model (No Upload)
+          </button>
+          <p style="font-size: 0.8em; color: #666; margin-bottom: 10px;">Quick test - adds a sample model without file upload</p>
+          
+          <button id="centeredTestBtn" style="background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; width: 100%;">
+            🎯 Add Centered Test Model (Visible)
+          </button>
+          <p style="font-size: 0.8em; color: #666; margin-top: 5px;">Adds a big magenta box at scene center - should be visible!</p>
+        </div>
+      </section>
+
+      <section id="jsonTranslatorSection">
+        <h3>🌿 Garden Compatibility Checker (Rhino/GH JSON)</h3>
+        <div class="json-upload-config">
+          <p style="margin-bottom: 15px; color: #556; font-size: 0.9em;">Check if your student garden design fits the Baldwin Hills Corridor conditions</p>
+          
+          <div class="json-upload-row">
+            <div class="json-upload-col">
+              <label style="display: block; margin-bottom: 5px; font-weight: bold;">🏗️ Garden Design JSON:</label>
+              <input type="file" id="gardenJsonFile" accept=".json" />
+              <button id="uploadGardenBtn" style="width: 100%; margin-top: 5px;">Upload Garden JSON</button>
+              <small style="color: #666; font-size: 0.8em;">Export from Rhino/Grasshopper</small>
+            </div>
+            
+            <div class="json-upload-col">
+              <label style="display: block; margin-bottom: 5px; font-weight: bold;">🛤️ Corridor Segment JSON:</label>
+              <input type="file" id="corridorJsonFile" accept=".json" />
+              <button id="uploadCorridorBtn" style="width: 100%; margin-top: 5px;">Upload Corridor JSON</button>
+              <small style="color: #666; font-size: 0.8em;">Or use default BHC segment</small>
+            </div>
+          </div>
+          
+          <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+            <button id="checkCompatibilityBtn" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold;">
+              🔍 Check Compatibility
+            </button>
+            <p style="font-size: 0.8em; color: #666; margin-top: 5px;">Evaluate if garden fits corridor conditions</p>
+          </div>
+          
+          <div style="margin-top: 15px;">
+            <button id="loadExampleBtn" style="background: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; width: 100%;">
+              📋 Load Example Data
+            </button>
+            <p style="font-size: 0.8em; color: #666; margin-top: 5px;">Load sample garden and corridor JSON</p>
+          </div>
+        </div>
+        
+        <div id="compatibilityResults" style="display: none; margin-top: 20px; padding: 15px; border: 2px solid #ddd; border-radius: 5px; background: #f9f9f9;">
+          <h4 style="margin-top: 0; color: #333;">📊 Compatibility Results</h4>
+          <div id="resultsContent"></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>Fetch OpenStreetMap Data</h3>
+        <div class="osm-config">
+          <label>Data Type:
+            <select id="osmDataType">
+              <option value="infrastructure">Infrastructure</option>
+              <option value="hydrology">Hydrology</option>
+              <option value="landuse">Land Use</option>
+            </select>
+          </label>
+          <label>Area Bounds (lat,lon):</label>
+          <div class="bounds-inputs">
+            <input type="number" id="boundsSouth" placeholder="South" step="0.001" value="34.0">
+            <input type="number" id="boundsWest" placeholder="West" step="0.001" value="-118.5">
+            <input type="number" id="boundsNorth" placeholder="North" step="0.001" value="34.1">
+            <input type="number" id="boundsEast" placeholder="East" step="0.001" value="-118.4">
+          </div>
+          <button id="fetchOSMBtn">Fetch OSM Data</button>
+          <p>Fetch real-world data from OpenStreetMap</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>Scoring Weights</h3>
+        <div class="weights-config">
+          <label>Hydrology: <input type="number" id="weightHydrology" value="0.25" min="0" max="1" step="0.05"></label>
+          <label>Canopy: <input type="number" id="weightCanopy" value="0.20" min="0" max="1" step="0.05"></label>
+          <label>Slope: <input type="number" id="weightSlope" value="0.15" min="0" max="1" step="0.05"></label>
+          <label>Shade: <input type="number" id="weightShade" value="0.20" min="0" max="1" step="0.05"></label>
+          <label>Infrastructure: <input type="number" id="weightInfrastructure" value="0.20" min="0" max="1" step="0.05"></label>
+          <div id="weightSum">Total: 1.00</div>
+        </div>
+        <button id="evaluateBtn">Evaluate Corridor</button>
+      </section>
+
+      <section id="weightPresets">
+        <h3>Weight Presets</h3>
+        <div style="margin-bottom: 10px;">
+          <input type="text" id="presetName" placeholder="Enter preset name" style="width: 60%; margin-right: 10px;">
+          <button id="savePresetBtn">Save Preset</button>
+        </div>
+        <div>
+          <select id="presetSelect" style="width: 60%; margin-right: 10px;">
+            <option value="">Select a preset...</option>
+          </select>
+          <button id="loadPresetBtn">Load</button>
+          <button id="deletePresetBtn">Delete</button>
+        </div>
+      </section>
+
+      <section id="exportSection">
+        <h3>Results</h3>
+        <div id="resultsPanel">
+          <div id="corridorSummary"></div>
+          <div id="scoreDistribution"></div>
+          <button id="exportBtn" disabled>Export to CSV</button>
+          <label><input type="checkbox" id="includeBreakdown"> Include score breakdown</label>
+        </div>
+      </section>
+    </div>
+
+    <div id="mainContent">
+      <div id="corridorInfo">
+        <h3>Corridor Data Visualization</h3>
+        <div id="noDataMessage">Upload a corridor JSON file to begin evaluation</div>
+        <div id="corridorChart" style="display: none;">
+          <div class="chart-controls">
+      <button id="toggleViewBtn">Switch to 3D View</button>
+      <button id="resetViewBtn">Reset View</button>
+      <button id="toggleHeatmapBtn">Show Heat Map</button>
+    </div>
+    <canvas id="scoreChart"></canvas>
+    <canvas id="threeDChart" style="display: none;"></canvas>
+    <canvas id="heatmapChart" style="display: none;"></canvas>
+    <div id="heatmapControls" style="display: none; margin-top: 15px; text-align: center;">
+      <label>Show: 
+        <select id="heatmapLayer">
+          <option value="score">Score Intensity</option>
+          <option value="hydrology">Hydrology Hotspots</option>
+          <option value="canopy">Canopy Coverage</option>
+          <option value="slope">Slope Analysis</option>
+          <option value="shade">Shade Areas</option>
+          <option value="infrastructure">Infrastructure Impact</option>
+        </select>
+      </label>
+    </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

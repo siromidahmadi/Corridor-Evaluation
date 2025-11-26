@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3D Test</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/three/build/three.min.js"></script>
+    <style>
+        #map { height: 600px; }
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+    </style>
+</head>
+<body>
+    <h1>3D Visualization Test</h1>
+    <div id="map"></div>
+    <div id="debug" style="background: #f0f0f0; padding: 10px; margin-top: 10px; font-family: monospace;"></div>
+
+    <script>
+        const debug = document.getElementById('debug');
+        
+        function log(message) {
+            console.log(message);
+            debug.innerHTML += message + '<br>';
+        }
+
+        log('Starting 3D test...');
+
+        // Test data
+        const testData = {
+            corridor_name: "Test Corridor",
+            points: [
+                { coordinates: { x: -118.5, y: 34.0, z: 100 }, layers: { hydrology: 0.8, canopy: 0.3, slope: 0.2, shade: 0.4, infrastructure: 0.6 } },
+                { coordinates: { x: -118.45, y: 34.05, z: 150 }, layers: { hydrology: 0.3, canopy: 0.7, slope: 0.4, shade: 0.8, infrastructure: 0.2 } },
+                { coordinates: { x: -118.4, y: 34.1, z: 200 }, layers: { hydrology: 0.5, canopy: 0.5, slope: 0.6, shade: 0.3, infrastructure: 0.8 } }
+            ]
+        };
+
+        log('Test data created: ' + testData.points.length + ' points');
+
+        // Initialize map
+        try {
+            const map = L.map('map').setView([34.05, -118.45], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            log('Map initialized successfully');
+        } catch (error) {
+            log('Map error: ' + error.message);
+        }
+
+        // Initialize Three.js
+        try {
+            const renderer = new THREE.WebGLRenderer({ alpha: true });
+            renderer.setSize(800, 600);
+            document.getElementById('map').appendChild(renderer.domElement);
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, 800/600, 0.1, 1000);
+            camera.position.set(0, -50, 50);
+            
+            // Add test sphere
+            const geometry = new THREE.SphereGeometry(1, 16, 16);
+            const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const sphere = new THREE.Mesh(geometry, material);
+            scene.add(sphere);
+            
+            log('Three.js initialized successfully');
+            
+            // Render loop
+            function animate() {
+                requestAnimationFrame(animate);
+                sphere.rotation.x += 0.01;
+                sphere.rotation.y += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+            
+        } catch (error) {
+            log('Three.js error: ' + error.message);
+        }
+
+        log('Test initialization complete');
+    </script>
+</body>
+</html>

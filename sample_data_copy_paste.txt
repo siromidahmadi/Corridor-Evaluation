@@ -1,0 +1,91 @@
+SAMPLE CORRIDOR DATA (Copy and paste into a .json file):
+
+{
+  "corridor_id": "test_corridor_001",
+  "corridor_name": "Baldwin Hills Test Corridor",
+  "description": "Sample corridor data for testing 3D visualization and heat maps",
+  "created_date": "2025-11-18",
+  "points": [
+    {
+      "point_id": "P001",
+      "coordinates": {"x": 0.0, "y": 0.0, "z": 120.5},
+      "layers": {"hydrology": 0.8, "canopy": 0.6, "slope": 0.3, "shade": 0.7, "infrastructure": 0.2}
+    },
+    {
+      "point_id": "P002",
+      "coordinates": {"x": 0.5, "y": 0.2, "z": 125.3},
+      "layers": {"hydrology": 0.6, "canopy": 0.8, "slope": 0.4, "shade": 0.9, "infrastructure": 0.3}
+    },
+    {
+      "point_id": "P003",
+      "coordinates": {"x": 1.0, "y": 0.5, "z": 130.1},
+      "layers": {"hydrology": 0.4, "canopy": 0.9, "slope": 0.6, "shade": 0.8, "infrastructure": 0.5}
+    },
+    {
+      "point_id": "P004",
+      "coordinates": {"x": 1.5, "y": 0.8, "z": 135.7},
+      "layers": {"hydrology": 0.3, "canopy": 0.7, "slope": 0.8, "shade": 0.6, "infrastructure": 0.7}
+    },
+    {
+      "point_id": "P005",
+      "coordinates": {"x": 2.0, "y": 1.2, "z": 140.2},
+      "layers": {"hydrology": 0.2, "canopy": 0.5, "slope": 0.9, "shade": 0.4, "infrastructure": 0.8}
+    },
+    {
+      "point_id": "P006",
+      "coordinates": {"x": 2.5, "y": 1.5, "z": 138.9},
+      "layers": {"hydrology": 0.5, "canopy": 0.4, "slope": 0.7, "shade": 0.3, "infrastructure": 0.9}
+    },
+    {
+      "point_id": "P007",
+      "coordinates": {"x": 3.0, "y": 1.8, "z": 142.6},
+      "layers": {"hydrology": 0.7, "canopy": 0.3, "slope": 0.5, "shade": 0.5, "infrastructure": 0.6}
+    },
+    {
+      "point_id": "P008",
+      "coordinates": {"x": 3.5, "y": 2.0, "z": 145.3},
+      "layers": {"hydrology": 0.9, "canopy": 0.6, "slope": 0.3, "shade": 0.7, "infrastructure": 0.4}
+    },
+    {
+      "point_id": "P009",
+      "coordinates": {"x": 4.0, "y": 2.3, "z": 143.8},
+      "layers": {"hydrology": 0.8, "canopy": 0.8, "slope": 0.4, "shade": 0.9, "infrastructure": 0.2}
+    },
+    {
+      "point_id": "P010",
+      "coordinates": {"x": 4.5, "y": 2.5, "z": 147.1},
+      "layers": {"hydrology": 0.6, "canopy": 0.9, "slope": 0.6, "shade": 0.8, "infrastructure": 0.3}
+    },
+    {
+      "point_id": "P011",
+      "coordinates": {"x": 5.0, "y": 2.8, "z": 150.4},
+      "layers": {"hydrology": 0.4, "canopy": 0.7, "slope": 0.8, "shade": 0.6, "infrastructure": 0.5}
+    },
+    {
+      "point_id": "P012",
+      "coordinates": {"x": 5.5, "y": 3.0, "z": 148.7},
+      "layers": {"hydrology": 0.3, "canopy": 0.5, "slope": 0.9, "shade": 0.4, "infrastructure": 0.7}
+    },
+    {
+      "point_id": "P013",
+      "coordinates": {"x": 6.0, "y": 3.2, "z": 152.0},
+      "layers": {"hydrology": 0.2, "canopy": 0.4, "slope": 0.7, "shade": 0.3, "infrastructure": 0.8}
+    },
+    {
+      "point_id": "P014",
+      "coordinates": {"x": 6.5, "y": 3.5, "z": 154.3},
+      "layers": {"hydrology": 0.5, "canopy": 0.6, "slope": 0.5, "shade": 0.5, "infrastructure": 0.9}
+    },
+    {
+      "point_id": "P015",
+      "coordinates": {"x": 7.0, "y": 3.8, "z": 156.8},
+      "layers": {"hydrology": 0.7, "canopy": 0.8, "slope": 0.3, "shade": 0.7, "infrastructure": 0.6}
+    }
+  ]
+}
+
+INSTRUCTIONS:
+1. Copy the JSON data above
+2. Create a new file named "sample_corridor_test.json"
+3. Paste the data and save
+4. Use this file to test the corridor evaluation system

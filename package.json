@@ -1,0 +1,19 @@
+{
+  "name": "baldwin-hills",
+  "version": "1.0.0",
+  "description": "Baldwin Hills mapping + env dashboard + chatbot + navigator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "csv-parser": "^3.2.0",
+    "express": "^4.21.2",
+    "json2csv": "^6.0.0-alpha.2",
+    "multer": "^1.4.5-lts.1",
+    "node-geocoder": "^3.29.0"
+  }
+}

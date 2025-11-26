@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corridor 3D Visualization (Redirect)</title>
+  <meta http-equiv="refresh" content="0; url=corridor-evaluator.html" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+    <div style="max-width:480px;text-align:center;padding:2rem;border:1px solid #e5e7eb;border-radius:0.75rem;box-shadow:0 10px 30px rgba(0,0,0,0.08);">
+      <h1 style="font-size:1.5rem;font-weight:600;margin-bottom:0.75rem;">Corridor 3D Visualization has moved</h1>
+      <p style="font-size:0.95rem;color:#4b5563;margin-bottom:1.25rem;">
+        This page is now served by the new React-based <strong>Corridor Evaluation Tool</strong>.
+      </p>
+      <p style="font-size:0.95rem;color:#4b5563;margin-bottom:1.5rem;">
+        You should be redirected automatically. If not, click the button below.
+      </p>
+      <a href="corridor-evaluator.html" style="display:inline-flex;align-items:center;justify-content:center;padding:0.6rem 1.4rem;background:#2563eb;color:#ffffff;text-decoration:none;border-radius:9999px;font-size:0.95rem;font-weight:500;">
+        Open Corridor Evaluation Tool
+      </a>
+    </div>
+  </div>
+</body>
+</html>
+            
+            // Store in localStorage for persistence
+            localStorage.setItem('rhinoModelPlacement', JSON.stringify(testModelData));
+            
+            // Load it immediately
+            loadAndPlaceModel(testModelData);
+            
+            log('Test model added directly! Look for the bright magenta box.');
+        }
+
+        function drawCorridorPath() {
+            if (!corridorData || !corridorData.points) return;
+
+            const latlngs = corridorData.points.map(point => 
+                [point.coordinates.y, point.coordinates.x]
+            );
+
+            // Draw polyline
+            L.polyline(latlngs, {
+                color: 'red',
+                weight: 3,
+                opacity: 0.8
+            }).addTo(map);
+
+            // Add point markers
+            latlngs.forEach((latlng, index) => {
+                const marker = L.circleMarker(latlng, {
+                    radius: 4,
+                    fillColor: '#007bff',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map);
+
+                marker.bindPopup(`
+                    <strong>Point ${index + 1}</strong><br>
+                    Lat: ${latlng[0].toFixed(4)}<br>
+                    Lon: ${latlng[1].toFixed(4)}<br>
+                    Elevation: ${corridorData.points[index].coordinates.z.toFixed(1)}m
+                `);
+            });
+
+            // Store for animation (fix: use global variable)
+            pathMarkers = latlngs;
+            log('Stored ' + pathMarkers.length + ' path markers for animation');
+        }
+
+        function updateHeatmap(layerName) {
+            log('Updating heatmap for: ' + layerName);
+            
+            // Remove existing heatmap
+            if (heatmapLayer) {
+                log('Removing existing heatmap');
+                map.removeLayer(heatmapLayer);
+                heatmapLayer = null;
+            }
+
+            if (!corridorData || !corridorData.points) {
+                log('No corridor data for heatmap');
+                return;
+            }
+
+            // Create heatmap data
+            const heatPoints = corridorData.points.map(point => [
+                point.coordinates.y,
+                point.coordinates.x,
+                point.layers[layerName] || 0
+            ]);
+            
+            log('Created ' + heatPoints.length + ' heatmap points');
+
+            // Add new heatmap
+            heatmapLayer = L.heatLayer(heatPoints, {
+                radius: 25,
+                blur: 15,
+                maxZoom: 17,
+                gradient: {
+                    0.0: 'blue',
+                    0.25: 'cyan',
+                    0.5: 'yellow',
+                    0.75: 'orange',
+                    1.0: 'red'
+                }
+            });
+            
+            heatmapLayer.addTo(map);
+            log('Heatmap added to map successfully');
+        }
+
+        function update3DColors(layerName) {
+            log('Updating 3D colors for: ' + layerName);
+            
+            if (!spheres || spheres.length === 0) {
+                log('No spheres found to update');
+                return;
+            }
+            
+            let updatedCount = 0;
+            spheres.forEach((sphere, index) => {
+                if (sphere.mesh && sphere.layers) {
+                    const value = sphere.layers[layerName] || 0;
+                    const newColor = getLayerColor(value);
+                    sphere.mesh.material.color = newColor;
+                    sphere.mesh.material.emissive = newColor;
+                    sphere.mesh.material.needsUpdate = true; // Force material update
+                    updatedCount++;
+                    log(`Updated sphere ${index}: ${layerName}=${value}, color=${newColor.getStyle()}`);
+                } else {
+                    log(`Sphere ${index} missing mesh or layers`);
+                }
+            });
+            
+            // Force renderer to update
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+                log('Renderer updated');
+            }
+            
+            log(`Updated ${updatedCount} 3D sphere colors`);
+        }
+
+        function startAnimation(speed) {
+            log('Starting animation with speed: ' + speed);
+            
+            // Clear existing animation
+            if (animationInterval) {
+                clearInterval(animationInterval);
+            }
+
+            if (speed === '0' || !pathMarkers || pathMarkers.length === 0) {
+                log('Animation stopped');
+                return;
+            }
+
+            // Create animated marker
+            if (!animatedMarker) {
+                animatedMarker = L.circleMarker(pathMarkers[0], {
+                    radius: 8,
+                    fillColor: 'green',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map);
+            }
+
+            // Animate
+            animationInterval = setInterval(() => {
+                animatedMarker.setLatLng(pathMarkers[currentAnimationIndex]);
+                currentAnimationIndex = (currentAnimationIndex + 1) % pathMarkers.length;
+            }, parseInt(speed));
+            
+            log('Animation started');
+        }
+
+        function setupEventListeners() {
+            log('Setting up event listeners...');
+            
+            // Layer selection for 3D colors
+            const layerSelect = document.getElementById('layerSelect');
+            log('Found layerSelect element:', layerSelect);
+            if (layerSelect) {
+                layerSelect.addEventListener('change', (e) => {
+                    log('Layer selection changed to: ' + e.target.value);
+                    update3DColors(e.target.value);
+                });
+                log('Layer select event listener added');
+            } else {
+                log('ERROR: layerSelect element not found!');
+            }
+
+            // Heatmap layer selection
+            const heatmapLayer = document.getElementById('heatmapLayer');
+            log('Found heatmapLayer element:', heatmapLayer);
+            if (heatmapLayer) {
+                heatmapLayer.addEventListener('change', (e) => {
+                    log('Heatmap layer changed to: ' + e.target.value);
+                    updateHeatmap(e.target.value);
+                });
+                log('Heatmap layer event listener added');
+            } else {
+                log('ERROR: heatmapLayer element not found!');
+            }
+
+
+            // Animation speed
+            const animationSpeed = document.getElementById('animationSpeed');
+            log('Found animationSpeed element:', animationSpeed);
+            if (animationSpeed) {
+                animationSpeed.addEventListener('change', (e) => {
+                    log('Animation speed changed to: ' + e.target.value);
+                    startAnimation(e.target.value);
+                });
+                log('Animation speed event listener added');
+            } else {
+                log('ERROR: animationSpeed element not found!');
+            }
+            
+            log('Event listeners set up successfully');
+        }
+
+        function updateCorridorInfo() {
+            if (!corridorData) return;
+
+            const infoHtml = `
+                <strong>${corridorData.corridor_name || corridorData.corridor_id || 'Corridor Data'}</strong><br>
+                <strong>Total Points:</strong> ${corridorData.points?.length || 0}<br>
+                <strong>Description:</strong> ${corridorData.description || 'Corridor data for 3D visualization'}<br>
+                <strong>Date:</strong> ${corridorData.created_date || 'Unknown'}
+            `;
+
+            document.getElementById('corridorInfo').innerHTML = infoHtml;
+            log('Updated corridor info: ' + (corridorData.corridor_name || corridorData.corridor_id || 'Unknown'));
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (renderer && scene && camera) {
+                // Rotate camera around the scene (smaller radius for better view)
+                const time = Date.now() * 0.0005;
+                camera.position.x = Math.sin(time) * 15;
+                camera.position.z = Math.cos(time) * 15;
+                camera.lookAt(0, 0, 0);
+                
+                // Animate pulse effects for Rhino models
+                rhinoModels.forEach(model => {
+                    if (model.mesh.userData.pulseAnimation) {
+                        model.mesh.userData.pulseAnimation();
+                        
+                        // Update spotlight position to follow bouncing model
+                        if (model.mesh.userData.spotlight) {
+                            const spotlight = model.mesh.userData.spotlight;
+                            spotlight.position.copy(model.mesh.position);
+                            spotlight.position.y += 10;
+                        }
+                        
+                        // Animate point lights
+                        if (model.mesh.userData.pointLights) {
+                            const time = Date.now() * 0.001;
+                            model.mesh.userData.pointLights.forEach((light, index) => {
+                                const angle = time + (index * Math.PI);
+                                const radius = 5;
+                                light.position.x = model.mesh.position.x + Math.cos(angle) * radius;
+                                light.position.z = model.mesh.position.z + Math.sin(angle) * radius;
+                                light.position.y = model.mesh.position.y;
+                                
+                                // Pulse light intensity
+                                light.intensity = 1 + Math.sin(time * 2) * 0.5;
+                            });
+                        }
+                    }
+                });
+                
+                renderer.render(scene, camera);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

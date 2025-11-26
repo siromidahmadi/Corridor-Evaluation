@@ -1,0 +1,8 @@
+{
+  "Baldwin Hills Scenic Overlook": { "lat": 34.0045, "lon": -118.3626, "type": "viewpoint" },
+  "Kenneth Hahn State Recreation Area - Playground": { "lat": 34.0048, "lon": -118.3527, "type": "park" },
+  "Kenneth Hahn State Recreation Area - Lake": { "lat": 34.0042, "lon": -118.3546, "type": "water" },
+  "Baldwin Hills Crenshaw Plaza": { "lat": 33.9956, "lon": -118.3505, "type": "retail" },
+  "Park to Playa Trailhead": { "lat": 34.0060, "lon": -118.3600, "type": "trail" },
+  "Urban Farm (Community Garden)": { "lat": 34.0012, "lon": -118.3582, "type": "garden" }
+}
